@@ -40,4 +40,13 @@ class SearchCriteriaTest {
         assertThat(c.page()).isEqualTo(1);
         assertThat(c.pageSize()).isEqualTo(10);
     }
+
+    @Test
+    void rejectsVeryLongKeyword() {
+        String longKeyword = "a".repeat(101);
+
+        var criteria = new SearchCriteria(null, null, null, null, longKeyword, null, 1, 10);
+
+        assertThat(validator.validate(criteria)).hasSize(1);
+    }
 }
