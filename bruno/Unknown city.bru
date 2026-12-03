@@ -1,0 +1,16 @@
+meta {
+  name: Unknown city
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/listings?city=Atlantis
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: eq 0
+}

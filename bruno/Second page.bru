@@ -1,0 +1,17 @@
+meta {
+  name: Second page
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings?page=2&pageSize=5
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.page: eq 2
+  res.body.totalPages: eq 3
+}

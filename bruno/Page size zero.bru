@@ -1,0 +1,16 @@
+meta {
+  name: Page size zero
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings?pageSize=0
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.title: eq Invalid search
+}

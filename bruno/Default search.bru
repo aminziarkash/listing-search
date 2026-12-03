@@ -1,0 +1,17 @@
+meta {
+  name: Default search
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/listings
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: eq 11
+  res.body.totalPages: eq 2
+}

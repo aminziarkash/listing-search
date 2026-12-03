@@ -1,0 +1,17 @@
+meta {
+  name: Rank by budget in a city
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/listings?city=Springfield&targetBudget=450000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: eq 4
+  res.body.items[0].listing.id: eq A1
+}

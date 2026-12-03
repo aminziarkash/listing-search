@@ -1,0 +1,16 @@
+meta {
+  name: Page is not a number
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/listings?page=abc
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: contains page has an invalid value
+}

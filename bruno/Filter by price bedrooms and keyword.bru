@@ -1,0 +1,16 @@
+meta {
+  name: Filter by price bedrooms and keyword
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings?minPrice=400000&maxPrice=500000&minBedrooms=3&keyword=metro
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: eq 2
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Min price above max price
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/listings?minPrice=500000&maxPrice=100000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: contains minPrice must not be greater than maxPrice
+}
