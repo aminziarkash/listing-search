@@ -1,61 +1,67 @@
 import { useEffect, useState } from 'react'
 import { searchListings } from './api'
-import { Pagination } from './components/Pagination'
-import { ResultsTable } from './components/ResultsTable'
 import { SearchForm } from './components/SearchForm'
+import { SearchResults } from './components/SearchResults'
 import { emptyFilters, type SearchFilters, type SearchResult } from './types'
 
+interface Query {
+    filters: SearchFilters
+    page: number
+}
+
+interface Response {
+    query: Query // which query this answer belongs to
+    result: SearchResult | null
+    error: string
+}
+
 function App() {
-  const [query, setQuery] = useState({ filters: emptyFilters, page: 1 })
-  const [result, setResult] = useState<SearchResult | null>(null)
-  const [error, setError] = useState('')
+    const [query, setQuery] = useState<Query>({ filters: emptyFilters, page: 1 })
+    const [response, setResponse] = useState<Response | null>(null)
 
-  useEffect(() => {
-    const controller = new AbortController()
+    // loading means: we have no answer yet for the current query
+    const isLoading = response?.query !== query
 
-    searchListings(query.filters, query.page, controller.signal)
-      .then((data) => {
-        setResult(data)
-        setError('')
-      })
-      .catch((failure: Error) => {
-        if (!controller.signal.aborted) {
-          setResult(null)
-          setError(failure.message)
-        }
-      })
+    useEffect(() => {
+        const controller = new AbortController()
 
-    return () => controller.abort()
-  }, [query])
+        searchListings(query.filters, query.page, controller.signal)
+            .then((result) => setResponse({ query, result, error: '' }))
+            .catch((failure: Error) => {
+                if (!controller.signal.aborted) {
+                    setResponse({ query, result: null, error: failure.message })
+                }
+            })
 
-  function handleSearch(filters: SearchFilters) {
-    setQuery({ filters, page: 1 }) // a new search starts on page 1
-  }
+        return () => controller.abort()
+    }, [query])
 
-  function handlePageChange(page: number) {
-    setQuery({ ...query, page }) // same filters, another page
-  }
+    function handleSearch(filters: SearchFilters) {
+        setQuery({ filters, page: 1 })
+    }
 
-  return (
-    <main>
-      <h1>Listing Search</h1>
-      <SearchForm onSearch={handleSearch} />
+    function handlePageChange(page: number) {
+        setQuery({ ...query, page })
+    }
 
-      {error && <p role="alert">{error}</p>}
+    function handleRetry() {
+        setQuery({ ...query }) // a new object reruns the effect
+    }
 
-      {result && (
-        <>
-          <p>Found {result.totalItems} listings</p>
-          <ResultsTable items={result.items} />
-          <Pagination
-            page={result.page}
-            totalPages={result.totalPages}
-            onPageChange={handlePageChange}
-          />
-        </>
-      )}
-    </main>
-  )
+    return (
+        <main>
+            <h1>Listing Search</h1>
+            <SearchForm onSearch={handleSearch} />
+            <SearchResults
+                isLoading={isLoading}
+                error={response?.error ?? ''}
+                result={response?.result ?? null}
+                city={query.filters.city.trim()}
+                onPageChange={handlePageChange}
+                onRetry={handleRetry}
+            />
+        </main>
+    )
 }
 
 export default App
